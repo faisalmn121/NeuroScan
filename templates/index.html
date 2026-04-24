@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroScan | Tumor Detection System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit for Display, Inter for Body -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #f0f4fa;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            
+            /* Highly vibrant gradients */
+            --primary-gradient: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            --secondary-gradient: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            --alert-gradient: linear-gradient(135deg, #fceabb 0%, #f8b500 100%);
+            
+            --primary-shadow: 0 10px 25px -5px rgba(58, 123, 213, 0.4);
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            --success: #10b981;
+            --danger: #ef4444;
+            --radius: 24px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Vibrant Animated Background */
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 3rem 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Medical Warning Banner */
+        .clinical-warning {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-left: 5px solid #f59e0b;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            animation: fadeInDown 0.5s ease-out;
+        }
+        
+        .clinical-warning i {
+            color: #f59e0b;
+            font-size: 1.8rem;
+        }
+        
+        .clinical-warning div {
+            font-size: 0.9rem;
+            color: #334155;
+            font-weight: 500;
+        }
+        
+        .clinical-warning strong {
+            display: block;
+            color: #1e293b;
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        .header-content {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            animation: fadeInDown 0.6s ease-out;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 2rem;
+            border-radius: var(--radius);
+            backdrop-filter: blur(15px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .header-content h1 {
+            font-weight: 800;
+            font-size: 3rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .header-content p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .premium-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: var(--card-shadow);
+            padding: 2.5rem;
+            margin-bottom: 1.5rem;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle Inner Glow */
+        .premium-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 5px;
+            background: var(--primary-gradient);
+            opacity: 0.9;
+        }
+
+        /* File Upload Zone */
+        .drop-zone {
+            border: 3px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(248, 250, 252, 0.7);
+            position: relative;
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: #3a7bd5;
+            background: rgba(239, 246, 255, 0.8);
+            transform: scale(1.02);
+        }
+
+        .drop-zone i {
+            font-size: 3.5rem;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+            transition: color 0.3s, transform 0.3s;
+        }
+
+        .drop-zone:hover i {
+            color: #00d2ff;
+            transform: translateY(-5px);
+        }
+
+        .drop-zone h5 {
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .drop-zone p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        input[type="file"] { display: none; }
+
+        /* Selected File Preview */
+        .file-selected {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: #f1f5f9;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 1.5rem;
+        }
+
+        .file-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-name i { color: #3a7bd5; font-size: 1.2rem; }
+
+        .btn-remove {
+            background: none; border: none; color: var(--text-muted);
+            cursor: pointer; transition: color 0.2s; font-size: 1.2rem;
+        }
+
+        .btn-remove:hover { color: var(--danger); transform: scale(1.1); }
+
+        /* Buttons */
+        .btn-premium {
+            width: 100%;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary-gradient);
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: var(--primary-shadow);
+            transition: all 0.3s ease;
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+
+        .btn-premium:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px -5px rgba(58, 123, 213, 0.5);
+        }
+
+        .btn-premium:disabled {
+            background: #cbd5e1; box-shadow: none; cursor: not-allowed; transform: none;
+        }
+
+        /* Results Card */
+        .result-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;
+        }
+
+        .result-title { font-size: 1.8rem; font-weight: 800; margin: 0; }
+        .safe-text { color: var(--success); }
+        .danger-text { color: var(--danger); }
+
+        .confidence-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .result-image-wrapper {
+            border-radius: 16px; overflow: hidden; background: #f8fafc;
+            border: 2px solid #e2e8f0; padding: 10px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        #results img { width: 100%; height: auto; max-height: 400px; object-fit: contain; border-radius: 8px; }
+
+        /* AI Insight Box */
+        .insight-box {
+            background: linear-gradient(to right, rgba(58, 123, 213, 0.08), rgba(0, 210, 255, 0.08));
+            border-left: 5px solid #3a7bd5;
+            border-radius: 12px; padding: 1.5rem; margin-top: 1.5rem;
+        }
+
+        .insight-title {
+            display: flex; align-items: center; gap: 10px;
+            font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 800;
+            color: #3a7bd5; margin-bottom: 0.8rem;
+        }
+
+        .insight-text { font-size: 1rem; line-height: 1.6; color: var(--text-main); margin: 0; font-weight: 500; }
+
+        /* Chatbot UI */
+        .chat-btn {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 65px; height: 65px; border-radius: 50%;
+            background: var(--primary-gradient);
+            color: white; border: none; font-size: 1.8rem;
+            box-shadow: 0 10px 25px rgba(58, 123, 213, 0.5);
+            cursor: pointer; z-index: 1000;
+            display: flex; justify-content: center; align-items: center;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .chat-btn:hover { transform: scale(1.1); }
+
+        .chat-window {
+            position: fixed; bottom: 110px; right: 30px;
+            width: 380px; height: 500px; max-height: 80vh;
+            background: white; border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            display: flex; flex-direction: column; overflow: hidden;
+            z-index: 1000; opacity: 0; pointer-events: none;
+            transform: translateY(20px); transition: all 0.3s ease;
+        }
+
+        .chat-window.active { opacity: 1; pointer-events: all; transform: translateY(0); }
+
+        .chat-header {
+            background: var(--primary-gradient);
+            padding: 1.2rem; color: white; display: flex;
+            justify-content: space-between; align-items: center;
+        }
+        
+        .chat-header h5 { margin: 0; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        .chat-header button { background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; }
+
+        .chat-messages {
+            flex: 1; padding: 1.2rem; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 1rem;
+            background: #f8fafc;
+        }
+
+        .chat-bubble { max-width: 85%; padding: 12px 16px; border-radius: 16px; font-size: 0.95rem; line-height: 1.5; }
+        
+        .chat-bubble.bot {
+            background: white; color: var(--text-main);
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            align-self: flex-start;
+        }
+
+        .chat-bubble.user {
+            background: var(--primary-gradient); color: white;
+            border-bottom-right-radius: 4px;
+            align-self: flex-end;
+            box-shadow: 0 2px 5px rgba(58, 123, 213, 0.3);
+        }
+
+        .chat-input {
+            padding: 1rem; background: white; border-top: 1px solid #e2e8f0;
+            display: flex; gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1; padding: 10px 15px; border-radius: 20px;
+            border: 1px solid #cbd5e1; outline: none; font-size: 0.95rem;
+        }
+        
+        .chat-input input:focus { border-color: #3a7bd5; }
+
+        .chat-input button {
+            background: var(--primary-gradient); color: white;
+            border: none; width: 42px; height: 42px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; transition: transform 0.2s;
+        }
+        
+        .chat-input button:hover { transform: scale(1.05); }
+
+        .typing-indicator {
+            display: none; align-items: center; gap: 5px;
+            padding: 12px 16px; background: white; border-radius: 16px;
+            border-bottom-left-radius: 4px; max-width: fit-content;
+            align-self: flex-start; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .typing-indicator span {
+            width: 6px; height: 6px; background: #94a3b8; border-radius: 50%;
+            animation: typing 1s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        /* Loading Spinner */
+        .spinner-border { width: 1.2rem; height: 1.2rem; border-width: 0.15em; display: none; }
+        .btn-loading .spinner-border { display: inline-block; }
+        .btn-loading .btn-text { display: none; }
+
+        /* Animations */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes typing { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- Clinical Warning Banner -->
+        <div class="clinical-warning">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div>
+                <strong>Clinical Disclaimer</strong>
+                This application uses AI for educational and informational purposes only. It is not a substitute for a professional medical diagnosis. Always consult a qualified radiologist or physician.
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div class="header-content">
+            <h1>NeuroScan AI</h1>
+            <p>Upload an MRI scan to instantly detect and classify brain tumors using advanced neural networks.</p>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="premium-card">
+            <form id="upload-form" method="POST" enctype="multipart/form-data">
+                <div class="drop-zone" id="drop-zone" {% if file_path %}style="display: none;"{% endif %}>
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <h5>Drag & Drop MRI Scan</h5>
+                    <p>or click to browse from your computer</p>
+                    <input type="file" id="file-input" name="file" accept="image/*" {% if not file_path %}required{% endif %}>
+                </div>
+
+                <div class="file-selected" id="file-selected" {% if file_path %}style="display: flex;"{% endif %}>
+                    <div class="file-name">
+                        <i class="fa-solid fa-image"></i>
+                        <span id="file-name-text">{% if file_path %}Scan loaded successfully{% else %}No file selected{% endif %}</span>
+                    </div>
+                    <button type="button" class="btn-remove" id="btn-remove" title="Remove file" {% if file_path %}onclick="window.location.href='/'"{% endif %}>
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn-premium mt-3" id="submit-btn" disabled>
+                    <span class="btn-text"><i class="fa-solid fa-microchip"></i> Upload and Detect</span>
+                    <div class="spinner-border text-light" role="status"></div>
+                </button>
+            </form>
+        </div>
+
+        <!-- Results Card -->
+        {% if result %}
+        <div id="results" class="premium-card" style="animation-delay: 0.1s;">
+            <div class="result-header">
+                <div>
+                    <h5 class="text-muted mb-1" style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">Diagnosis Result</h5>
+                    <h3 class="result-title {% if 'No Tumor' in result %}safe-text{% else %}danger-text{% endif %}">
+                        {% if 'No Tumor' in result %}
+                            <i class="fa-solid fa-shield-check"></i> Healthy / No Tumor
+                        {% else %}
+                            <i class="fa-solid fa-biohazard"></i> {{ result.split(':')[1].strip() if ':' in result else result }}
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="confidence-badge" {% if 'No Tumor' not in result %}style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);"{% endif %}>
+                    <i class="fa-solid fa-crosshairs"></i>
+                    {{ confidence }}% Confidence
+                </div>
+            </div>
+
+            <div class="result-image-wrapper">
+                <img src="{{ file_path }}" alt="Analyzed Scan">
+            </div>
+
+            <!-- Gemini AI Insight -->
+            <div class="insight-box">
+                <div class="insight-title">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI Clinical Insight
+                </div>
+                <p class="insight-text">
+                    {% if ai_insight %}
+                        {{ ai_insight }}
+                    {% else %}
+                        Processing imaging data to generate a clinical summary...
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Chatbot Floating UI -->
+    <button class="chat-btn" id="chat-toggle" title="Ask NeuroScan AI">
+        <i class="fa-solid fa-robot"></i>
+    </button>
+
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header">
+            <h5><i class="fa-solid fa-brain"></i> NeuroScan Assistant</h5>
+            <button id="chat-close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-bubble bot">
+                Hello! I'm the NeuroScan AI. I can explain brain tumors, how this CNN model works, or provide clinical context. How can I help you today?
+            </div>
+            <div class="typing-indicator" id="typing-indicator">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chat-input-field" placeholder="Ask about brain tumors...">
+            <button id="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Interactive Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Upload Logic
+            const dropZone = document.getElementById('drop-zone');
+            const fileInput = document.getElementById('file-input');
+            const fileSelected = document.getElementById('file-selected');
+            const fileNameText = document.getElementById('file-name-text');
+            const btnRemove = document.getElementById('btn-remove');
+            const submitBtn = document.getElementById('submit-btn');
+            const uploadForm = document.getElementById('upload-form');
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e => dropZone.addEventListener(e, preventDefaults, false));
+            function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
+            ['dragenter', 'dragover'].forEach(e => dropZone.addEventListener(e, () => dropZone.classList.add('dragover'), false));
+            ['dragleave', 'drop'].forEach(e => dropZone.addEventListener(e, () => dropZone.classList.remove('dragover'), false));
+
+            dropZone.addEventListener('drop', e => {
+                let dt = e.dataTransfer;
+                if(dt.files.length) { fileInput.files = dt.files; handleFiles(dt.files[0]); }
+            });
+            dropZone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', function() { if(this.files && this.files[0]) handleFiles(this.files[0]); });
+
+            function handleFiles(file) {
+                if (!file.type.startsWith('image/')) { alert('Please select an image file.'); return; }
+                fileNameText.textContent = file.name;
+                dropZone.style.display = 'none';
+                fileSelected.style.display = 'flex';
+                submitBtn.disabled = false;
+            }
+
+            btnRemove.addEventListener('click', () => {
+                fileInput.value = '';
+                fileSelected.style.display = 'none';
+                dropZone.style.display = 'block';
+                submitBtn.disabled = true;
+            });
+
+            uploadForm.addEventListener('submit', () => {
+                submitBtn.classList.add('btn-loading');
+                submitBtn.disabled = true;
+            });
+
+            // Chatbot Logic
+            const chatToggle = document.getElementById('chat-toggle');
+            const chatWindow = document.getElementById('chat-window');
+            const chatClose = document.getElementById('chat-close');
+            const chatInput = document.getElementById('chat-input-field');
+            const chatSend = document.getElementById('chat-send');
+            const chatMessages = document.getElementById('chat-messages');
+            const typingIndicator = document.getElementById('typing-indicator');
+
+            chatToggle.addEventListener('click', () => chatWindow.classList.add('active'));
+            chatClose.addEventListener('click', () => chatWindow.classList.remove('active'));
+
+            function appendMessage(text, sender) {
+                const bubble = document.createElement('div');
+                bubble.className = `chat-bubble ${sender}`;
+                bubble.textContent = text;
+                chatMessages.insertBefore(bubble, typingIndicator);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            async function sendMessage() {
+                const text = chatInput.value.trim();
+                if (!text) return;
+
+                appendMessage(text, 'user');
+                chatInput.value = '';
+                typingIndicator.style.display = 'flex';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                try {
+                    const response = await fetch('/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: text })
+                    });
+                    
+                    const data = await response.json();
+                    typingIndicator.style.display = 'none';
+                    appendMessage(data.response, 'bot');
+                } catch (error) {
+                    typingIndicator.style.display = 'none';
+                    appendMessage('Sorry, I encountered an error. Please check your connection.', 'bot');
+                }
+            }
+
+            chatSend.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+        });
+    </script>
+</body>
+</html>

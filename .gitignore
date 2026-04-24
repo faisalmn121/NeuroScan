@@ -1,0 +1,22 @@
+# Virtual Environments
+venv/
+env/
+.env
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# User Uploads
+uploads/
+
+# Model Files
+models/model.h5
+
+# OS / IDE Files
+.DS_Store
+.vscode/
+.idea/
+*.swp
